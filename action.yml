@@ -1,0 +1,52 @@
+name: Setup Foundation
+description: Install a verified Foundation Lang SDK and add foundationc to the PATH.
+author: Mirko Brombin
+branding:
+  icon: box
+  color: blue
+
+inputs:
+  foundation-version:
+    description: Exact version such as 1.0.0, a release line such as 1.x or 1.2.x, or latest.
+    required: false
+    default: 1.x
+  download-base-url:
+    description: Base URL that serves v<version>/<archive> and its .sha256 file.
+    required: false
+    default: https://github.com/mirkobrombin/foundation-lang/releases/download
+  token:
+    description: Token used to list releases when resolving a release line or latest.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  foundation-version:
+    description: Installed SDK version.
+    value: ${{ steps.unix.outputs.foundation-version || steps.windows.outputs.foundation-version }}
+  foundation-root:
+    description: SDK installation directory, also exported as FOUNDATION_SDK_ROOT.
+    value: ${{ steps.unix.outputs.foundation-root || steps.windows.outputs.foundation-root }}
+  cache-hit:
+    description: Whether the SDK was already present in the runner tool cache.
+    value: ${{ steps.unix.outputs.cache-hit || steps.windows.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - id: unix
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        SETUP_FOUNDATION_VERSION: ${{ inputs.foundation-version }}
+        SETUP_FOUNDATION_BASE: ${{ inputs.download-base-url }}
+        SETUP_FOUNDATION_TOKEN: ${{ inputs.token }}
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"
+
+    - id: windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        SETUP_FOUNDATION_VERSION: ${{ inputs.foundation-version }}
+        SETUP_FOUNDATION_BASE: ${{ inputs.download-base-url }}
+        SETUP_FOUNDATION_TOKEN: ${{ inputs.token }}
+      run: '& (Join-Path $env:GITHUB_ACTION_PATH setup.ps1)'
