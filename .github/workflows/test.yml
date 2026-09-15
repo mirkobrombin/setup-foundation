@@ -1,0 +1,62 @@
+name: Test
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: ${{ matrix.os }} ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        version: [1.0.0, 1.x]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Foundation
+        id: foundation
+        uses: ./
+        with:
+          foundation-version: ${{ matrix.version }}
+
+      - name: Check installed version
+        shell: bash
+        env:
+          INSTALLED: ${{ steps.foundation.outputs.foundation-version }}
+        run: |
+          test "$(foundationc version | tr -d '\r')" = "foundationc $INSTALLED"
+          test -d "$FOUNDATION_SDK_ROOT/std"
+
+      - name: Build and run hello
+        shell: bash
+        run: |
+          suffix=""
+          if [ "$RUNNER_OS" = "Windows" ]; then suffix=".exe"; fi
+          printf 'fn main() i32 {\n    print("hello from foundation")\n    0\n}\n' > hello.fn
+          for backend in llvm c; do
+            foundationc build hello.fn -o "hello-$backend$suffix" --backend "$backend"
+            test "$("./hello-$backend$suffix" | tr -d '\r')" = "hello from foundation"
+          done
+
+      - name: Reuse the tool cache
+        id: again
+        uses: ./
+        with:
+          foundation-version: ${{ steps.foundation.outputs.foundation-version }}
+
+      - name: Check cache hit
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.again.outputs.cache-hit }}
+        run: test "$CACHE_HIT" = true
