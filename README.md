@@ -13,7 +13,7 @@ the runner, checks it against the SHA-256 file published with the release, and p
 ```yaml
 steps:
   - uses: actions/checkout@v5
-  - uses: mirkobrombin/setup-foundation@v1
+  - uses: mirkobrombin/setup-foundation@db0da62f6f1736dac2d40b9d7933f2c608da8cb6
     with:
       foundation-version: 1.x
   - run: foundationc build . -o app
