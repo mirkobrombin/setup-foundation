@@ -43,8 +43,11 @@ developer environment, because `foundationc` links native programs with `cl`.
 | Runner | Archive |
 | --- | --- |
 | Linux x86_64 | `foundation-<version>-linux-x86_64.tar.gz` |
+| Linux arm64 | `foundation-<version>-linux-aarch64.tar.gz` |
 | macOS arm64 | `foundation-<version>-macos-aarch64.tar.gz` |
+| macOS x86_64 | `foundation-<version>-macos-x86_64.tar.gz` |
 | Windows x86_64 | `foundation-<version>-windows-x86_64.zip` |
+| Windows arm64 | `foundation-<version>-windows-aarch64.zip` |
 
 Other runners stop with an explicit error. A Windows runner without Visual Studio build tools still
 receives the SDK and a warning, because checking and formatting code do not need a linker.

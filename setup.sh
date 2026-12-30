@@ -12,7 +12,9 @@ fail() {
 
 case "$(uname -s)-$(uname -m)" in
     Linux-x86_64) platform="linux-x86_64" ;;
+    Linux-aarch64) platform="linux-aarch64" ;;
     Darwin-arm64) platform="macos-aarch64" ;;
+    Darwin-x86_64) platform="macos-x86_64" ;;
     *) fail "Foundation publishes no SDK for $(uname -s) $(uname -m)" ;;
 esac
 

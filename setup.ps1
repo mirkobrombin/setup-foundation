@@ -14,10 +14,19 @@ function Fail([string] $message) {
     exit 1
 }
 
-if ($env:RUNNER_ARCH -ne 'X64') {
-    Fail "Foundation publishes no Windows SDK for $env:RUNNER_ARCH"
+switch ($env:RUNNER_ARCH) {
+    'X64' {
+        $platform = 'windows-x86_64'
+        $studioArch = 'x64'
+        $studioTools = 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
+    }
+    'ARM64' {
+        $platform = 'windows-aarch64'
+        $studioArch = 'arm64'
+        $studioTools = 'Microsoft.VisualStudio.Component.VC.Tools.ARM64'
+    }
+    default { Fail "Foundation publishes no Windows SDK for $env:RUNNER_ARCH" }
 }
-$platform = 'windows-x86_64'
 
 if ($requested -match '^\d+\.\d+\.\d+$') {
     $version = $requested
@@ -75,8 +84,7 @@ if ($installed -ne "foundationc $version") {
 
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 $studio = if (Test-Path $vswhere) {
-    & $vswhere -latest -products * `
-        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    & $vswhere -latest -products * -requires $studioTools -property installationPath
 }
 if ($studio) {
     $devCmd = Join-Path $studio 'Common7\Tools\VsDevCmd.bat'
@@ -84,7 +92,7 @@ if ($studio) {
     Get-ChildItem Env: | ForEach-Object { $before[$_.Name] = $_.Value }
     $known = $before['Path'] -split ';'
     $paths = [System.Collections.Generic.List[string]]::new()
-    cmd /c "`"$devCmd`" -arch=x64 -host_arch=x64 -no_logo && set" | ForEach-Object {
+    cmd /c "`"$devCmd`" -arch=$studioArch -host_arch=$studioArch -no_logo && set" | ForEach-Object {
         if ($_ -notmatch '^([^=]+)=(.*)$') {
             return
         }
